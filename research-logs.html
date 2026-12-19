@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Restricted researcher dashboard for the mobile banking HCI study." />
+    <title>Research Logs | Mobile Banking HCI</title>
+    <link rel="stylesheet" href="css/research-logs.css" />
+    <script src="backend/research-config.js"></script>
+    <script type="module" src="js/research-logs.js"></script>
+  </head>
+  <body>
+    <main class="dashboard-shell">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Researcher access only</p>
+          <h1>Mobile Banking HCI — Research Logs</h1>
+          <p>Participant data is loaded directly from the configured Supabase project after authentication and role verification.</p>
+        </div>
+        <a class="text-link" href="index.html">Return to study</a>
+      </header>
+
+      <section id="statusPanel" class="status-panel" role="status" aria-live="polite">
+        Checking research database configuration…
+      </section>
+
+      <section id="loginPanel" class="panel auth-panel hidden" aria-labelledby="loginTitle">
+        <h2 id="loginTitle">Researcher sign in</h2>
+        <p>Use an account provisioned by the study administrator. Participant accounts are not permitted.</p>
+        <form id="loginForm">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" autocomplete="username" required />
+          <label for="passwordInput">Password</label>
+          <input id="passwordInput" type="password" autocomplete="current-password" required />
+          <button class="primary-button" type="submit">Sign in</button>
+          <button id="forgotPasswordButton" class="text-button" type="button">Forgot password?</button>
+        </form>
+        <form id="resetRequestForm" class="hidden">
+          <p>Enter your researcher account email. If an account exists, we’ll send a password-reset link.</p>
+          <label for="resetEmailInput">Email</label>
+          <input id="resetEmailInput" type="email" autocomplete="email" required />
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Send reset link</button>
+            <button id="cancelResetRequestButton" class="secondary-button" type="button">Back to sign in</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="passwordRecoveryPanel" class="panel auth-panel hidden" aria-labelledby="passwordRecoveryTitle">
+        <h2 id="passwordRecoveryTitle">Set a new password</h2>
+        <p>Choose a password with at least 12 characters. Your account must still have a researcher or administrator role to view research data.</p>
+        <form id="passwordRecoveryForm">
+          <label for="newPasswordInput">New password</label>
+          <input id="newPasswordInput" type="password" autocomplete="new-password" minlength="12" required />
+          <label for="confirmPasswordInput">Confirm new password</label>
+          <input id="confirmPasswordInput" type="password" autocomplete="new-password" minlength="12" required />
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Update password</button>
+            <button id="backToSignInButton" class="secondary-button" type="button">Back to sign in</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="dashboardPanel" class="hidden">
+        <div class="dashboard-toolbar">
+          <p id="signedInAs"></p>
+          <button id="signOutButton" class="secondary-button" type="button">Sign out</button>
+        </div>
+
+        <section class="panel filters-panel" aria-labelledby="filtersTitle">
+          <h2 id="filtersTitle">Filters</h2>
+          <form id="filterForm" class="filters-grid">
+            <label>Version
+              <select id="versionFilter">
+                <option value="">All versions</option>
+                <option value="V1">V1</option>
+                <option value="V2">V2</option>
+              </select>
+            </label>
+            <label>Task ID
+              <input id="taskFilter" type="text" maxlength="64" placeholder="All tasks" />
+            </label>
+            <label>Participant ID
+              <input id="participantFilter" type="text" maxlength="22" pattern="P-[A-Za-z0-9]{6,20}" placeholder="All participants" autocomplete="off" />
+            </label>
+            <label>Event type
+              <select id="eventTypeFilter">
+                <option value="">All event types</option>
+                <option value="consent_given">Consent given</option>
+                <option value="transaction_started">Transaction started</option>
+                <option value="transaction_completed">Transaction completed</option>
+                <option value="input_error">Input error</option>
+                <option value="validation_failed">Validation failed</option>
+                <option value="autofill_suggested">Autofill suggested</option>
+                <option value="autofill_accepted">Autofill accepted</option>
+                <option value="correction_suggested">Correction suggested</option>
+                <option value="correction_accepted">Correction accepted</option>
+                <option value="correction_rejected">Correction rejected</option>
+                <option value="correction_time">Correction time</option>
+                <option value="suggested_amounts_shown">Suggested amounts shown</option>
+                <option value="suggested_amount_selected">Suggested amount selected</option>
+                <option value="task_matching_warning">Task matching warning</option>
+                <option value="task_completion_time">Task completion time</option>
+                <option value="satisfaction_response">Satisfaction response</option>
+                <option value="confidence_response">Confidence response</option>
+                <option value="questionnaire_submitted">Questionnaire submitted</option>
+                <option value="task_instructions_viewed">Task instructions viewed</option>
+                <option value="back_navigation">Back navigation</option>
+                <option value="task_abandoned">Task abandoned</option>
+              </select>
+            </label>
+            <label>From
+              <input id="fromFilter" type="date" />
+            </label>
+            <label>To
+              <input id="toFilter" type="date" />
+            </label>
+            <button class="primary-button" type="submit">Apply filters</button>
+          </form>
+        </section>
+
+        <nav class="data-tabs" aria-label="Research data views">
+          <button id="eventsTab" class="secondary-button active-tab" type="button" aria-selected="true">Research Logs</button>
+          <button id="surveyTab" class="secondary-button" type="button" aria-selected="false">Survey Responses</button>
+        </nav>
+
+        <div id="eventsView">
+        <section class="stats-grid" aria-label="Filtered study statistics">
+          <article class="stat-card"><span>Participants</span><strong id="participantsStat">—</strong></article>
+          <article class="stat-card"><span>Task sessions</span><strong id="sessionsStat">—</strong></article>
+          <article class="stat-card"><span>Completed</span><strong id="completedStat">—</strong></article>
+          <article class="stat-card"><span>Success rate</span><strong id="successStat">—</strong></article>
+          <article class="stat-card"><span>Average task time</span><strong id="durationStat">—</strong></article>
+          <article class="stat-card"><span>Input error events</span><strong id="errorsStat">—</strong></article>
+        </section>
+
+        <section class="panel comparison-panel" aria-labelledby="comparisonTitle">
+          <h2 id="comparisonTitle">V1 / V2 comparison</h2>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Version</th><th>Sessions</th><th>Completed</th><th>Success rate</th><th>Avg time (s)</th><th>Avg input errors</th><th>Avg satisfaction</th><th>Avg confidence</th><th>Autofill accepted</th><th>Corrections accepted</th></tr>
+              </thead>
+              <tbody id="comparisonBody"><tr><td colspan="10">Apply filters to load database results.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel events-panel" aria-labelledby="eventsTitle">
+          <div class="events-heading">
+            <div>
+              <h2 id="eventsTitle">Event log</h2>
+              <p id="recordCount">No records loaded.</p>
+            </div>
+            <div class="export-actions">
+              <button id="csvExportButton" class="secondary-button" type="button" disabled>Export filtered CSV</button>
+              <button id="xlsxExportButton" class="secondary-button" type="button" disabled>Export filtered XLSX</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Timestamp</th><th>Event</th><th>Participant</th><th>Version</th><th>Task</th><th>Session</th><th>Event data</th><th>Event ID</th></tr>
+              </thead>
+              <tbody id="eventsBody"><tr><td colspan="8">Sign in with a researcher account to view logs.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        </div>
+
+        <section id="surveyView" class="hidden">
+          <section class="stats-grid survey-stats" aria-label="Questionnaire response counts">
+            <article class="stat-card"><span>Eligible participants</span><strong id="eligibleParticipantsStat">—</strong></article>
+            <article class="stat-card"><span>Valid V1 responses</span><strong id="validV1Stat">—</strong></article>
+            <article class="stat-card"><span>Valid V2 responses</span><strong id="validV2Stat">—</strong></article>
+          </section>
+
+          <section class="panel" aria-labelledby="surveyAnalysisTitle">
+            <h2 id="surveyAnalysisTitle">ASM2 descriptive statistics</h2>
+            <p>Means are reported for each item and version. Q15 measures cognitive load and is interpreted separately. Items are not combined into a total score; this questionnaire is not SUS. Comparisons are descriptive and do not imply V2 is better.</p>
+            <h3>Q09–Q18 mean by version</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Item</th><th>V1 mean</th><th>V2 mean</th></tr></thead>
+                <tbody id="surveyMeansBody"><tr><td colspan="3">Apply filters to load survey statistics.</td></tr></tbody>
+              </table>
+            </div>
+            <h3>Response distribution by version (counts for each Likert level)</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Version</th><th>Question</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+                <tbody id="surveyDistributionBody"><tr><td colspan="7">Apply filters to load survey statistics.</td></tr></tbody>
+              </table>
+            </div>
+            <h3>Q07 prior data-entry problems</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Problem</th><th>V1 participants</th><th>V2 participants</th><th>All</th></tr></thead>
+                <tbody id="q07StatsBody"><tr><td colspan="4">Apply filters to load survey statistics.</td></tr></tbody>
+              </table>
+            </div>
+            <h3>Prior experience classifications</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Question</th><th>Response category</th><th>V1</th><th>V2</th><th>All</th></tr></thead>
+                <tbody id="profileStatsBody"><tr><td colspan="5">Apply filters to load survey statistics.</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel events-panel" aria-labelledby="surveyResponsesTitle">
+            <div class="events-heading">
+              <div>
+                <h2 id="surveyResponsesTitle">Survey Responses</h2>
+                <p id="surveyRecordCount">No responses loaded.</p>
+              </div>
+              <div class="export-actions">
+                <button id="surveyCsvExportButton" class="secondary-button" type="button" disabled>Export Survey CSV</button>
+                <button id="surveyXlsxExportButton" class="secondary-button" type="button" disabled>Export Survey Excel (.xlsx)</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr id="surveyHeaders"></tr></thead>
+                <tbody id="surveyResponsesBody"><tr><td colspan="40">Sign in with a researcher account to view survey responses.</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

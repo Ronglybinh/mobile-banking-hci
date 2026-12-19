@@ -1,0 +1,33 @@
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.vs/
+
+# Local demo results
+*.log
+# Local Node.js runtime
+node.exe
+nodevars.bat
+npm
+npm.cmd
+npm.ps1
+npx
+npx.cmd
+npx.ps1
+
+# Visual Studio
+.vs/
+supabase/.temp/

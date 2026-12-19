@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Mobile Banking HCI Research demo study for comparing autofill and intelligent input-correction effects."
+    />
+    <title>Mobile Banking HCI Research</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" aria-label="Study header">
+        <div class="brand-block">
+          <div class="brand-mark">N</div>
+          <div>
+            <div class="brand-name">NorthStar Demo Bank</div>
+            <div class="mini-label">HCI Research</div>
+          </div>
+        </div>
+        <div class="demo-badge">DEMO / SIMULATION</div>
+      </header>
+
+      <div class="progress-wrap" aria-label="Study progress">
+        <div class="progress-labels">
+          <span>Study progress</span>
+          <span id="progressText">1 / 10</span>
+        </div>
+        <div class="progress-bar" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <main id="screenContainer" class="screen-container">
+        <section id="welcomeScreen" class="screen active" aria-labelledby="welcomeTitle">
+          <div class="card hero-card">
+            <p class="eyebrow">Research study</p>
+            <h1 id="welcomeTitle">Mobile Banking HCI Research</h1>
+            <p>
+              This study compares how autofill and intelligent input correction affect
+              data-entry errors during a simulated mobile banking transfer.
+            </p>
+            <ul class="info-list">
+              <li>No real bank connection</li>
+              <li>No real money, accounts, or personal financial data</li>
+              <li>All information in this study is fictional</li>
+            </ul>
+            <button id="welcomeNextBtn" class="primary-btn" type="button">Begin</button>
+          </div>
+        </section>
+
+        <section id="consentScreen" class="screen" aria-labelledby="consentTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="consentBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">Participant information and consent</p>
+            <h2 id="consentTitle">Study explanation</h2>
+            <h3>Section A — Research information and informed consent</h3>
+            <p><strong>Research title:</strong> <span id="researchTitle"></span></p>
+            <p>
+              This study examines how autofill and intelligent input correction affect
+              data-entry errors. You will answer a short pre-study questionnaire, complete
+              one simulated mobile banking transfer, and answer a post-task questionnaire.
+            </p>
+            <p>
+              We collect your study code, device and experience choices, survey answers,
+              selected study version, task outcome, timing, and categorized input events.
+              The data will be used for the stated HCI research and statistical analysis.
+              Do not enter passwords, OTPs, real banking details, names, email addresses,
+              or phone numbers. Open-text answers are stored as written; do not include
+              identifying or financial information.
+            </p>
+            <p>Access to stored research data is restricted to authorized researchers. You may stop participating at any time. To ask about withdrawing data already collected, use the withdrawal contact below and provide your participant code; the researcher will follow the approved Ethics Form process.</p>
+            <div class="notice-box info-box">
+              <p><strong>Expected participation time:</strong> <span id="ethicsDuration"></span></p>
+              <p><strong>Data retention period:</strong> <span id="ethicsRetention"></span></p>
+              <p><strong>Data storage location:</strong> <span id="ethicsStorage"></span></p>
+              <p><strong>Withdrawal contact:</strong> <span id="ethicsContact"></span></p>
+            </div>
+            <div id="ethicsSetupWarning" class="notice-box researcher-warning" role="alert" hidden></div>
+            <div id="researchStorageWarning" class="notice-box researcher-warning" role="alert" hidden></div>
+            <div class="consent-actions">
+              <fieldset class="question-block">
+                <legend>Q01. Do you voluntarily agree to participate in this research study?</legend>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="consentChoice" value="yes" autocomplete="off" /> Yes, I agree</label>
+                  <label><input type="radio" name="consentChoice" value="no" autocomplete="off" /> No, I do not agree</label>
+                </div>
+              </fieldset>
+              <p id="consentError" class="field-error" role="alert"></p>
+              <button id="consentNextBtn" class="primary-btn" type="button">
+                Continue
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="declinedScreen" class="screen" aria-labelledby="declinedTitle">
+          <div class="card">
+            <p class="eyebrow">Consent not given</p>
+            <h2 id="declinedTitle">You have not joined the study</h2>
+            <p>No research data was submitted. You may close this page.</p>
+          </div>
+        </section>
+
+        <section id="participantIdScreen" class="screen" aria-labelledby="participantIdTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="participantIdBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">Participant ID</p>
+            <h2 id="participantIdTitle">Create a study code</h2>
+            <p>
+              This code is randomly generated and does not contain names, phone numbers,
+              email addresses, or real account data.
+            </p>
+            <div class="id-box" id="participantIdBox" aria-live="polite">P-XXXXXX</div>
+            <div class="inline-actions">
+              <button id="generateParticipantIdBtn" class="secondary-btn" type="button">
+                Generate new code
+              </button>
+              <button id="participantIdNextBtn" class="primary-btn" type="button">
+                Continue
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="preStudyScreen" class="screen" aria-labelledby="preStudyTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="preStudyBackBtn" class="back-btn" type="button" aria-label="Go back to participant code">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">Before the simulated transfer</p>
+            <h2 id="preStudyTitle">Participant profile and prior experience</h2>
+            <form id="preStudyForm" novalidate>
+              <h3>Section B — Participant profile and screening</h3>
+              <div class="question-block">
+                <p>Q02. Which age group do you belong to?</p>
+                <div id="q02Options" class="likert-grid required-group">
+                  <label><input type="radio" name="q02" value="under_18" required /> Under 18</label>
+                  <label><input type="radio" name="q02" value="18_24" /> 18–24</label>
+                  <label><input type="radio" name="q02" value="25_34" /> 25–34</label>
+                  <label><input type="radio" name="q02" value="35_44" /> 35–44</label>
+                  <label><input type="radio" name="q02" value="45_or_above" /> 45 or above</label>
+                  <label><input type="radio" name="q02" value="prefer_not_to_say" /> Prefer not to say</label>
+                </div>
+              </div>
+              <fieldset id="q02ConfirmationBlock" class="question-block" hidden>
+                <legend>Are you at least 18 years old?</legend>
+                <div class="likert-grid">
+                  <label><input type="radio" name="age18Confirmed" value="yes" /> Yes, I confirm that I am 18 or older.</label>
+                  <label><input type="radio" name="age18Confirmed" value="no" /> No, I cannot confirm that I am 18 or older.</label>
+                </div>
+                <p id="q02ConfirmationError" class="field-error" role="alert"></p>
+              </fieldset>
+              <div class="question-block">
+                <p>Q03: Which type of smartphone are you using for this study?</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q03" value="android" required /> Android</label>
+                  <label><input type="radio" name="q03" value="iphone" /> iPhone</label>
+                  <label><input type="radio" name="q03" value="other" /> Other</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <p>Q04: How often do you use mobile banking applications?</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q04" value="1" required /> Never</label>
+                  <label><input type="radio" name="q04" value="2" /> Rarely</label>
+                  <label><input type="radio" name="q04" value="3" /> Sometimes</label>
+                  <label><input type="radio" name="q04" value="4" /> Often</label>
+                  <label><input type="radio" name="q04" value="5" /> Very often</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <p>Q05: How familiar are you with transferring money using a mobile application?</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q05" value="1" required /> 1 — Not at all familiar</label>
+                  <label><input type="radio" name="q05" value="2" /> 2</label>
+                  <label><input type="radio" name="q05" value="3" /> 3</label>
+                  <label><input type="radio" name="q05" value="4" /> 4</label>
+                  <label><input type="radio" name="q05" value="5" /> 5 — Extremely familiar</label>
+                </div>
+              </div>
+              <h3>Section C — Prior experience and current problems</h3>
+              <div class="question-block">
+                <p>Q06: How often have you experienced difficulties entering information in mobile banking applications?</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q06" value="1" required /> Never</label>
+                  <label><input type="radio" name="q06" value="2" /> Rarely</label>
+                  <label><input type="radio" name="q06" value="3" /> Sometimes</label>
+                  <label><input type="radio" name="q06" value="4" /> Often</label>
+                  <label><input type="radio" name="q06" value="5" /> Very often</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <p>Q07. Which data-entry problems have you experienced when using mobile banking?</p>
+                <div id="q07Options" class="likert-grid required-group" data-name="q07">
+                  <label><input type="checkbox" name="q07" value="wrong_recipient" /> Wrong recipient</label>
+                  <label><input type="checkbox" name="q07" value="incorrect_account_number" /> Incorrect account number</label>
+                  <label><input type="checkbox" name="q07" value="incorrect_amount" /> Incorrect amount</label>
+                  <label><input type="checkbox" name="q07" value="missing_information" /> Missing information</label>
+                  <label><input type="checkbox" name="q07" value="confusing_error_messages" /> Confusing error messages</label>
+                  <label><input type="checkbox" name="q07" value="none" /> None</label>
+                  <label><input type="checkbox" name="q07" value="other" /> Other</label>
+                </div>
+                <div id="q07OtherGroup" class="field-group" hidden>
+                  <label for="q07Other">Please specify the other problem you experienced.</label>
+                  <input id="q07Other" name="q07Other" type="text" maxlength="500" autocomplete="off" />
+                </div>
+                <p id="q07Error" class="field-error" role="alert"></p>
+              </div>
+              <div class="question-block">
+                <p>Q08. How often have autofill or automatic input-correction features been used in mobile applications?</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q08" value="1" required /> Never</label>
+                  <label><input type="radio" name="q08" value="2" /> Rarely</label>
+                  <label><input type="radio" name="q08" value="3" /> Sometimes</label>
+                  <label><input type="radio" name="q08" value="4" /> Often</label>
+                  <label><input type="radio" name="q08" value="5" /> Very often</label>
+                </div>
+              </div>
+              <p id="preStudyError" class="field-error" role="alert"></p>
+              <button id="preStudyNextBtn" class="primary-btn" type="submit">Continue to transfer task</button>
+            </form>
+          </div>
+        </section>
+
+        <section id="ineligibleScreen" class="screen" aria-labelledby="ineligibleTitle">
+          <div class="card">
+            <p class="eyebrow">Eligibility screening</p>
+            <h2 id="ineligibleTitle">You cannot continue with this study</h2>
+            <p id="ineligibleMessage" role="status"></p>
+            <p>No study session or questionnaire response was submitted.</p>
+          </div>
+        </section>
+
+        <section id="versionChoiceScreen" class="screen" aria-labelledby="versionChoiceTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="versionChoiceBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">Demo / teacher testing only</p>
+            <h2 id="versionChoiceTitle">Choose Your Banking Experience</h2>
+            <p>Select one interface for this complete task. Your choice will remain fixed for the session.</p>
+            <div class="version-cards">
+              <article class="version-card">
+                <span class="condition-banner">V1</span>
+                <h3>Standard Banking</h3>
+                <ul>
+                  <li>Manual Data Entry</li>
+                  <li>Basic Form Validation</li>
+                  <li>No Autofill</li>
+                  <li>No Intelligent Correction</li>
+                  <li>No Suggested Amounts</li>
+                </ul>
+                <button id="startV1Btn" class="secondary-btn" type="button">Start V1</button>
+              </article>
+              <article class="version-card smart-version">
+                <span class="condition-banner">V2</span>
+                <h3>Smart Banking</h3>
+                <ul>
+                  <li>Autofill</li>
+                  <li>Intelligent Input Correction</li>
+                  <li>Real-time Validation</li>
+                  <li>Suggested Amounts</li>
+                  <li>Missing Information Detection</li>
+                  <li>Smart Transfer Review</li>
+                </ul>
+                <button id="startV2Btn" class="primary-btn" type="button">Start V2</button>
+              </article>
+            </div>
+            <div class="notice-box warning-box">
+              Participant self-selection can bias an official study sample. Use researcher-controlled assignment
+              for formal research; this chooser is only for demos and teacher testing.
+            </div>
+          </div>
+        </section>
+
+        <section id="instructionScreen" class="screen" aria-labelledby="instructionTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="instructionBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">Research instructions</p>
+            <h2 id="instructionTitle">How to complete the task</h2>
+            <ol class="instruction-list">
+              <li>Read the task instructions and note the recipient, account, amount, and transfer note.</li>
+              <li>Enter the recipient and transfer details manually in V1, or use the optional saved-contact autofill in V2.</li>
+              <li>Review the information before confirming the simulated transfer.</li>
+              <li>Complete the questionnaire after the task.</li>
+            </ol>
+            <div class="notice-box info-box">
+              The data used in this study is fully fictional and provided by the demo app.
+              Please complete the task according to the experiment instructions and do not use
+              any external real banking information.
+            </div>
+            <button id="instructionNextBtn" class="primary-btn" type="button">Continue</button>
+          </div>
+        </section>
+
+        <section id="taskScreen" class="screen" aria-labelledby="taskTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="taskBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">Your Transfer Task</p>
+            <h2 id="taskTitle">Please complete a simulated bank transfer using the information below.</h2>
+            <div id="taskContains" class="summary-card"></div>
+            <div class="notice-box info-box">
+              This is a simulated transaction for research purposes only. The data below is the exact task target used for scoring.
+            </div>
+            <button id="taskStartBtn" class="primary-btn" type="button">Start Transfer</button>
+          </div>
+        </section>
+
+        <section id="conditionScreen" class="screen" aria-labelledby="conditionTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="conditionBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">Experimental condition</p>
+            <h2 id="conditionTitle">Your assigned interface</h2>
+            <div id="conditionCard" class="condition-card"></div>
+            <p class="small-text">
+              The condition is assigned using the study configuration and the participant code.
+              This app does not claim a randomized assignment unless configured by the researcher.
+            </p>
+            <button id="conditionNextBtn" class="primary-btn" type="button">Start task</button>
+          </div>
+        </section>
+
+        <section id="homeScreen" class="screen" aria-labelledby="homeTitle">
+          <div class="card account-card">
+            <div class="screen-nav">
+              <button id="homeBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <div class="account-header">
+              <div>
+                <p class="eyebrow">Account overview</p>
+                <h2 id="homeTitle">Main account</h2>
+              </div>
+              <span class="status-pill">Active</span>
+            </div>
+            <div class="balance-block">
+              <span class="label">Available balance</span>
+              <strong id="balanceValue">$18,450.00</strong>
+            </div>
+            <div class="account-actions">
+              <button id="homeTransferBtn" class="primary-btn action-btn" type="button">Transfer</button>
+              <button class="secondary-btn action-btn" type="button" disabled>Transaction History</button>
+              <button class="secondary-btn action-btn" type="button" disabled>Profile</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="transferScreen" class="screen" aria-labelledby="transferTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="transferBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <div class="section-header">
+              <div>
+                <p class="eyebrow">Transfer</p>
+                <h2 id="transferTitle">Send a transfer</h2>
+              </div>
+              <span id="conditionBadge" class="condition-badge">V1</span>
+            </div>
+
+            <form id="transferForm" novalidate>
+              <div id="recipientSelectGroup" class="field-group">
+                <label for="recipientSelect">Choose recipient</label>
+                <select id="recipientSelect" required>
+                  <option value="">Select a recipient</option>
+                </select>
+                <p id="recipientError" class="field-error" aria-live="polite"></p>
+              </div>
+
+              <div id="autofillPanel" class="autofill-panel hidden">
+                <p id="autofillText"></p>
+                <button id="applyAutofillBtn" class="secondary-btn" type="button">Use suggested recipient details</button>
+              </div>
+
+              <div class="field-group">
+                <label for="recipientName">Recipient name</label>
+                <input id="recipientName" name="recipientName" type="text" placeholder="Enter recipient name" required />
+                <p id="recipientNameError" class="field-error" aria-live="polite"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="accountNumber">Account number</label>
+                <input id="accountNumber" name="accountNumber" type="text" inputmode="numeric" placeholder="10-digit account number" maxlength="16" required />
+                <p id="accountNumberError" class="field-error" aria-live="polite"></p>
+                <p id="taskMatchingAccount" class="task-matching-warning hidden" aria-live="polite"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="transferAmount">Amount</label>
+                <input id="transferAmount" name="transferAmount" type="text" inputmode="decimal" placeholder="e.g. 245.50" maxlength="20" required />
+                <p id="transferAmountError" class="field-error" aria-live="polite"></p>
+                <div id="suggestedAmounts" class="suggested-amounts hidden" aria-label="Suggested amounts"></div>
+                <p id="taskMatchingAmount" class="task-matching-warning hidden" aria-live="polite"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="transferMemo">Transfer note</label>
+                <input id="transferMemo" name="transferMemo" type="text" placeholder="Enter a transfer note" required />
+                <p id="transferMemoError" class="field-error" aria-live="polite"></p>
+                <p id="taskMatchingWarning" class="task-matching-warning hidden" aria-live="polite"></p>
+              </div>
+
+              <div id="suggestionBox" class="suggestion-box hidden" aria-live="polite">
+                <div class="suggestion-title">Suggested correction</div>
+                <p id="suggestionText"></p>
+                <div class="suggestion-actions">
+                  <button id="acceptSuggestionBtn" class="primary-btn small-btn" type="button">Accept</button>
+                  <button id="rejectSuggestionBtn" class="secondary-btn small-btn" type="button">Reject</button>
+                </div>
+              </div>
+
+              <div class="transfer-actions">
+                <button id="viewTaskBtn" class="secondary-btn" type="button">View Task Instructions</button>
+                <button id="reviewTransferBtn" class="primary-btn" type="button">Review transfer</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section id="reviewScreen" class="screen" aria-labelledby="reviewTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="reviewBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">Review</p>
+            <h2 id="reviewTitle">Check your transfer details</h2>
+            <div id="reviewSummary" class="summary-card"></div>
+            <div id="reviewTaskWarning" class="notice-box warning-box hidden"></div>
+            <div class="review-actions">
+              <button id="editTransferBtn" class="secondary-btn" type="button">Edit</button>
+              <button id="confirmTransferBtn" class="primary-btn" type="button">Confirm transfer</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="completionScreen" class="screen" aria-labelledby="completionTitle">
+          <div class="card">
+            <p class="eyebrow">Task completion</p>
+            <h2 id="completionTitle">Transfer status</h2>
+            <div id="completionStatus" class="status-panel"></div>
+            <button id="completionNextBtn" class="primary-btn" type="button">Continue to post-task questionnaire</button>
+          </div>
+        </section>
+
+        <template id="legacyQuestionnaireTemplate">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="questionnaireBackBtn" class="back-btn" type="button" aria-label="Go back to previous screen">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">Post-task questionnaire</p>
+            <h2 id="legacyQuestionnaireTitle">Feedback</h2>
+            <form id="legacyQuestionnaireForm" novalidate>
+              <div class="question-block">
+                <p>1. How easy was it to complete the transfer?</p>
+                <div class="likert-grid required-group" data-name="easeOfUse">
+                  <label><input type="radio" name="easeOfUse" value="1" required /> 1 - Very difficult</label>
+                  <label><input type="radio" name="easeOfUse" value="2" /> 2</label>
+                  <label><input type="radio" name="easeOfUse" value="3" /> 3</label>
+                  <label><input type="radio" name="easeOfUse" value="4" /> 4</label>
+                  <label><input type="radio" name="easeOfUse" value="5" /> 5 - Very easy</label>
+                </div>
+              </div>
+
+              <div class="question-block">
+                <p>2. How confident did you feel when entering the details?</p>
+                <div class="likert-grid required-group" data-name="confidence">
+                  <label><input type="radio" name="confidence" value="1" required /> 1 - Not confident</label>
+                  <label><input type="radio" name="confidence" value="2" /> 2</label>
+                  <label><input type="radio" name="confidence" value="3" /> 3</label>
+                  <label><input type="radio" name="confidence" value="4" /> 4</label>
+                  <label><input type="radio" name="confidence" value="5" /> 5 - Very confident</label>
+                </div>
+              </div>
+
+              <div class="question-block">
+                <p>How satisfied were you with completing the transfer?</p>
+                <div class="likert-grid required-group" data-name="satisfaction">
+                  <label><input type="radio" name="satisfaction" value="1" required /> 1 - Very dissatisfied</label>
+                  <label><input type="radio" name="satisfaction" value="2" /> 2 - Dissatisfied</label>
+                  <label><input type="radio" name="satisfaction" value="3" /> 3 - Neither satisfied nor dissatisfied</label>
+                  <label><input type="radio" name="satisfaction" value="4" /> 4 - Satisfied</label>
+                  <label><input type="radio" name="satisfaction" value="5" /> 5 - Very satisfied</label>
+                </div>
+              </div>
+
+              <div id="supportUsefulnessBlock" class="question-block">
+                <p>3. How useful were the autofill and correction suggestions?</p>
+                <div class="likert-grid required-group" data-name="supportUsefulness">
+                  <label><input type="radio" name="supportUsefulness" value="1" required /> 1 - Not useful</label>
+                  <label><input type="radio" name="supportUsefulness" value="2" /> 2</label>
+                  <label><input type="radio" name="supportUsefulness" value="3" /> 3</label>
+                  <label><input type="radio" name="supportUsefulness" value="4" /> 4</label>
+                  <label><input type="radio" name="supportUsefulness" value="5" /> 5 - Very useful</label>
+                </div>
+              </div>
+
+              <div class="question-block">
+                <p>4. How important was it to review the information before confirming?</p>
+                <div class="likert-grid required-group" data-name="reviewImportance">
+                  <label><input type="radio" name="reviewImportance" value="1" required /> 1 - Not important</label>
+                  <label><input type="radio" name="reviewImportance" value="2" /> 2</label>
+                  <label><input type="radio" name="reviewImportance" value="3" /> 3</label>
+                  <label><input type="radio" name="reviewImportance" value="4" /> 4</label>
+                  <label><input type="radio" name="reviewImportance" value="5" /> 5 - Very important</label>
+                </div>
+              </div>
+
+              <div id="v2QuestionBlocks" class="hidden">
+                <div class="question-block">
+                  <p>Were the autofill suggestions helpful?</p>
+                  <div class="likert-grid required-group" data-name="autofillHelpful">
+                    <label><input type="radio" name="autofillHelpful" value="1" /> 1 - Not at all helpful</label>
+                    <label><input type="radio" name="autofillHelpful" value="2" /> 2 - Slightly helpful</label>
+                    <label><input type="radio" name="autofillHelpful" value="3" /> 3 - Moderately helpful</label>
+                    <label><input type="radio" name="autofillHelpful" value="4" /> 4 - Very helpful</label>
+                    <label><input type="radio" name="autofillHelpful" value="5" /> 5 - Extremely helpful</label>
+                  </div>
+                </div>
+                <div class="question-block">
+                  <p>Were the correction warnings easy to understand?</p>
+                  <div class="likert-grid required-group" data-name="correctionWarningsClear">
+                    <label><input type="radio" name="correctionWarningsClear" value="1" /> 1 - Not at all clear</label>
+                    <label><input type="radio" name="correctionWarningsClear" value="2" /> 2 - Slightly clear</label>
+                    <label><input type="radio" name="correctionWarningsClear" value="3" /> 3 - Moderately clear</label>
+                    <label><input type="radio" name="correctionWarningsClear" value="4" /> 4 - Very clear</label>
+                    <label><input type="radio" name="correctionWarningsClear" value="5" /> 5 - Extremely clear</label>
+                  </div>
+                </div>
+                <div class="question-block">
+                  <p>Did the suggested amounts make entering money easier?</p>
+                  <div class="likert-grid required-group" data-name="suggestedAmountsHelpful">
+                    <label><input type="radio" name="suggestedAmountsHelpful" value="1" /> 1 - Strongly disagree</label>
+                    <label><input type="radio" name="suggestedAmountsHelpful" value="2" /> 2 - Disagree</label>
+                    <label><input type="radio" name="suggestedAmountsHelpful" value="3" /> 3 - Neither agree nor disagree</label>
+                    <label><input type="radio" name="suggestedAmountsHelpful" value="4" /> 4 - Agree</label>
+                    <label><input type="radio" name="suggestedAmountsHelpful" value="5" /> 5 - Strongly agree</label>
+                  </div>
+                </div>
+                <div class="question-block">
+                  <p>Did the system help you avoid mistakes?</p>
+                  <div class="likert-grid required-group" data-name="mistakesAvoided">
+                    <label><input type="radio" name="mistakesAvoided" value="1" /> 1 - Not at all</label>
+                    <label><input type="radio" name="mistakesAvoided" value="2" /> 2 - A little</label>
+                    <label><input type="radio" name="mistakesAvoided" value="3" /> 3 - Somewhat</label>
+                    <label><input type="radio" name="mistakesAvoided" value="4" /> 4 - A lot</label>
+                    <label><input type="radio" name="mistakesAvoided" value="5" /> 5 - Completely</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="question-block">
+                <label for="difficultyOpenText">5. What difficulties did you experience, if any?</label>
+                <textarea id="difficultyOpenText" name="difficultyOpenText" rows="4" placeholder="Describe any challenge or confusion"></textarea>
+              </div>
+
+              <button id="legacySubmitStudyBtn" class="primary-btn" type="submit">Submit results</button>
+            </form>
+          </div>
+        </template>
+
+        <section id="postSurveyScreen" class="screen" aria-labelledby="postSurveyTitle">
+          <div class="card">
+            <div class="screen-nav">
+              <button id="postSurveyBackBtn" class="back-btn" type="button" aria-label="Go back to task completion">
+                <span aria-hidden="true">←</span> Back
+              </button>
+            </div>
+            <p class="eyebrow">After the simulated transfer</p>
+            <h2 id="postSurveyTitle">Post-test evaluation</h2>
+            <p>Use the same scale for each statement: 1 Strongly Disagree, 2 Disagree, 3 Neutral, 4 Agree, 5 Strongly Agree.</p>
+            <form id="postSurveyForm" novalidate>
+              <h3>Section D — Post-test evaluation</h3>
+              <div class="question-block">
+                <p>Q09: I found it easy to enter the transfer information.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q09" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q09" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q09" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q09" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q09" value="5" /> 5 Strongly Agree</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <p>Q10: I could easily find the input fields needed to complete the transfer.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q10" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q10" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q10" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q10" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q10" value="5" /> 5 Strongly Agree</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <p>Q11: The instructions on the screen were clear to me.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q11" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q11" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q11" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q11" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q11" value="5" /> 5 Strongly Agree</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <p>Q12: I felt confident about the information I entered.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q12" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q12" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q12" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q12" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q12" value="5" /> 5 Strongly Agree</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <p>Q13: I felt in control of the information entered into the form.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q13" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q13" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q13" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q13" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q13" value="5" /> 5 Strongly Agree</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <p>Q14: I trusted the information displayed on the review screen.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q14" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q14" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q14" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q14" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q14" value="5" /> 5 Strongly Agree</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <p>Q15: Entering the transfer details required considerable mental effort.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q15" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q15" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q15" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q15" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q15" value="5" /> 5 Strongly Agree</label>
+                </div>
+                <p class="small-text">Q15 measures cognitive load; higher agreement indicates greater mental effort. Interpret separately from positive-experience items.</p>
+              </div>
+              <div class="question-block">
+                <p>Q16: I could easily review the transfer details before confirmation.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q16" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q16" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q16" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q16" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q16" value="5" /> 5 Strongly Agree</label>
+                </div>
+              </div>
+              <h3>Section E — Overall evaluation</h3>
+              <div class="question-block">
+                <p>Q17: Overall, I am satisfied with the transfer experience.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q17" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q17" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q17" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q17" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q17" value="5" /> 5 Strongly Agree</label>
+                </div>
+              </div>
+              <h3>Section F — Open-ended questions</h3>
+              <div class="question-block">
+                <p>Q18: The interface was suitable for completing the transfer task.</p>
+                <div class="likert-grid required-group">
+                  <label><input type="radio" name="q18" value="1" required /> 1 Strongly Disagree</label>
+                  <label><input type="radio" name="q18" value="2" /> 2 Disagree</label>
+                  <label><input type="radio" name="q18" value="3" /> 3 Neutral</label>
+                  <label><input type="radio" name="q18" value="4" /> 4 Agree</label>
+                  <label><input type="radio" name="q18" value="5" /> 5 Strongly Agree</label>
+                </div>
+              </div>
+              <div class="question-block">
+                <label for="q19">Q19: What difficulties, if any, did you experience while completing the transfer?</label>
+                <textarea id="q19" name="q19" rows="4" maxlength="2000" placeholder="Optional. Do not include names, contact details, account details, passwords, or OTPs."></textarea>
+              </div>
+              <div class="question-block">
+                <label for="q20">Q20: What changes would you suggest to improve the transfer experience?</label>
+                <textarea id="q20" name="q20" rows="4" maxlength="2000" placeholder="Optional. Do not include names, contact details, account details, passwords, or OTPs."></textarea>
+              </div>
+              <p id="postSurveyError" class="field-error" role="alert"></p>
+              <button id="submitStudyBtn" class="primary-btn" type="submit">Submit Feedback</button>
+            </form>
+          </div>
+        </section>
+
+        <section id="thankYouScreen" class="screen" aria-labelledby="thankYouTitle">
+          <div class="card hero-card">
+            <p class="eyebrow">Thank you</p>
+            <h2 id="thankYouTitle">Study complete</h2>
+            <p>
+              Your session has ended successfully. The results are stored in the configured
+              study mode for this demonstration environment.
+            </p>
+            <div id="thankYouStatus" class="notice-box"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <div id="taskModal" class="task-modal hidden" aria-live="polite">
+      <div class="task-modal-panel">
+        <div id="taskModalContent"></div>
+      </div>
+    </div>
+
+    <script src="backend/research-config.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/metrics.js"></script>
+    <script src="js/event-logger.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
